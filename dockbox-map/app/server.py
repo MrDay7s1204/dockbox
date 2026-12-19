@@ -100,15 +100,27 @@ def probe_ip(ip: str) -> dict | None:
 
 
 def detect_lan_prefix(containers: list[dict]) -> str | None:
-    # Prefer a real host LAN subnet from container host-network or port bindings, else fall back to 192.168.0
+    env_prefix = os.environ.get("LAN_PREFIX", "").strip()
+    if env_prefix:
+        return env_prefix
+    # Quick probe of common home LAN gateways first so we don't accidentally pick Docker's 10.21.0.x bridge
+    for candidate in ("192.168.0", "192.168.1", "10.0.0"):
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.settimeout(0.2)
+        try:
+            if s.connect_ex((f"{candidate}.1", 80)) == 0 or s.connect_ex((f"{candidate}.1", 53)) == 0 or s.connect_ex((f"{candidate}.1", 443)) == 0:
+                s.close()
+                return candidate
+        except OSError:
+            pass
+        finally:
+            try:
+                s.close()
+            except OSError:
+                pass
     gw = get_default_gateway()
-    if gw and not gw.startswith("172."):
+    if gw and not gw.startswith("172.") and not gw.startswith("10.21."):
         return ".".join(gw.split(".")[:3])
-    for c in containers:
-        for n in ((c.get("NetworkSettings") or {}).get("Networks") or {}).values():
-            ip = n.get("IPAddress", "")
-            if ip.startswith("192.168.") or ip.startswith("10."):
-                return ".".join(ip.split(".")[:3])
     return None
 
 
