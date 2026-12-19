@@ -1,21 +1,20 @@
-# Dockbox — umbrelOS Community App Store
+# Dockbox
 
-**Dockbox** is a custom Community App Store for **umbrelOS** that installs **Dockbox Dextop** — a lightweight, browser-based Linux desktop powered by [selkies-project/selkies-desktop](https://github.com/selkies-project/selkies-desktop) and [LinuxServer.io Webtop](https://github.com/linuxserver/docker-webtop).
+**Dockbox** is a Community App Store for **umbrelOS** focused on lightweight, well-designed self-hosted apps.
 
-## Credits
-
-Full credit goes to the original makers of **[selkies-project/selkies-desktop](https://github.com/selkies-project/selkies-desktop)** and the **LinuxServer.io** team. I thought it was a cool idea to be able to have the OS as a lightweight app right inside umbrelOS.
-
-## Features
-
-- **Custom Monochrome Logo** (`dockbox-dextop/icon.png`)
-- **First-run setup screen** (`manager/index.html`) — password setup, app picker, and RAM limit selector
-- **Redesigned sidebar** — replaces the stock sidebar with a tiny left-edge pill and smooth spring-animated settings dialog
-- **Low-resource shutdown** — shut down the desktop while keeping all user data preserved for the next boot
-
-## Adding to umbrelOS
+## Adding Dockbox to umbrelOS
 
 1. Open **App Store** on your Umbrel dashboard.
 2. Click **…** (top right) → **Community App Stores**.
 3. Paste `https://github.com/MrDay7s1204/dockbox` and click **Add**.
-4. Install **Dockbox Dextop** from the **Dockbox** store.
+4. Browse and install apps from the **Dockbox** store.
+
+## Apps
+
+| App | Description |
+| --- | --- |
+| **Dockbox Desktop** (`dockbox-desktop`) | Lightweight browser-based Linux desktop (Alpine + XFCE via Selkies) with a redesigned monochrome sidebar and low-resource shutdown standby. |
+
+## Credits
+
+- **Dockbox Desktop** is built on top of **[selkies-project/selkies-desktop](https://github.com/selkies-project/selkies-desktop)** and **[LinuxServer.io Webtop](https://github.com/linuxserver/docker-webtop)**. Full credit goes to the original makers — I thought it was a cool idea to have the OS available as a lightweight app on umbrelOS.
