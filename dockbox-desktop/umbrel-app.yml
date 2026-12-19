@@ -1,0 +1,33 @@
+manifestVersion: 1
+id: dockbox-desktop
+name: Dockbox Desktop
+tagline: A lightweight browser-based Linux desktop powered by Selkies
+category: Developer Tools
+version: "1.0.0"
+port: 3000
+icon: https://raw.githubusercontent.com/MrDay7s1204/dockbox/main/dockbox-desktop/icon.png
+description: >-
+  Run a lightweight Alpine + XFCE Linux desktop right inside your browser on umbrelOS.
+  Built with Selkies for low-latency streaming and tuned for minimal RAM and disk usage.
+  Features a redesigned monochrome settings sidebar inspired by Material 3 Expressive,
+  smoother spring transitions, memory limit selection, app picker, and a low-resource
+  shutdown option that preserves all user data for the next boot.
+
+  Credits: Built on top of the incredible work by the original makers of
+  selkies-project/selkies-desktop (https://github.com/selkies-project/selkies-desktop)
+  and LinuxServer.io Webtop. I thought it was a cool idea to be able to have the OS
+  as a lightweight app on umbrelOS.
+developer: Dockbox (based on Selkies Project)
+website: https://github.com/selkies-project/selkies-desktop
+repo: https://github.com/MrDay7s1204/dockbox
+support: https://github.com/MrDay7s1204/dockbox/issues
+submitter: MrDay7s1204
+submission: https://github.com/getumbrel/umbrel-community-app-store
+gallery: []
+releaseNotes: >-
+  Renamed to Dockbox Desktop and switched to Alpine + XFCE with 256MB shm_size
+  for a much lighter footprint on umbrelOS.
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
