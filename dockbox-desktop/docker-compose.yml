@@ -1,0 +1,21 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: dockbox-desktop_desktop_1
+      APP_PORT: 3000
+
+  desktop:
+    image: lscr.io/linuxserver/webtop:alpine-xfce
+    restart: on-failure
+    stop_grace_period: 30s
+    shm_size: "256mb"
+    mem_limit: "2g"
+    cpus: "1.5"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=UTC
+    volumes:
+      - ${APP_DATA_DIR}/data:/config
