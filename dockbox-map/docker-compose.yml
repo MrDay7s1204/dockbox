@@ -1,0 +1,17 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: dockbox-map_map_1
+      APP_PORT: 8080
+
+  map:
+    image: ghcr.io/mrday7s1204/dockbox-map:latest
+    restart: on-failure
+    mem_limit: "64m"
+    environment:
+      - PORT=8080
+      - DOCKER_SOCK=/var/run/docker.sock
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
