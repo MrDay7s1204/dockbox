@@ -12,6 +12,8 @@ DATA_DIR = Path(os.environ.get("DATA_DIR", "/data"))
 CONFIG_PATH = DATA_DIR / "config.json"
 DESKTOP_HOST = os.environ.get("DESKTOP_HOST", "desktop")
 DESKTOP_PORT = int(os.environ.get("DESKTOP_PORT", "3000"))
+DESKTOP_CONTAINER = os.environ.get("DESKTOP_CONTAINER", "dockbox-desktop_desktop_1")
+DOCKER_SOCK = os.environ.get("DOCKER_SOCK", "/var/run/docker.sock")
 
 HOP_HEADERS = {
     "connection",
@@ -24,6 +26,35 @@ HOP_HEADERS = {
     "upgrade",
     "host",
 }
+
+
+class UnixHTTPConnection(http.client.HTTPConnection):
+    def __init__(self, socket_path: str, timeout: int = 20):
+        super().__init__("localhost", timeout=timeout)
+        self.socket_path = socket_path
+
+    def connect(self):
+        sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        sock.settimeout(self.timeout)
+        sock.connect(self.socket_path)
+        self.sock = sock
+
+
+def docker_action(action: str) -> tuple[bool, str]:
+    if not os.path.exists(DOCKER_SOCK):
+        return False, "Docker socket not mounted"
+    path = f"/containers/{DESKTOP_CONTAINER}/{action}"
+    if action == "stop":
+        path += "?t=10"
+    try:
+        conn = UnixHTTPConnection(DOCKER_SOCK, timeout=20)
+        conn.request("POST", path, headers={"Host": "localhost", "Content-Length": "0"})
+        resp = conn.getresponse()
+        resp.read()
+        conn.close()
+        return resp.status in (200, 204, 304), f"HTTP {resp.status}"
+    except OSError as exc:
+        return False, str(exc)
 
 
 def load_config() -> dict:
@@ -188,14 +219,16 @@ class Handler(BaseHTTPRequestHandler):
         if self.command == "POST":
             cfg = load_config()
             if parsed.path in ("/api/begin", "/api/boot"):
+                ok, detail = docker_action("start")
                 cfg["desktopState"] = "running"
                 save_config(cfg)
-                self._send_json(200, {"ok": True, "desktopState": "running"})
+                self._send_json(200, {"ok": True, "desktopState": "running", "containerStarted": ok, "detail": detail})
                 return
             if parsed.path == "/api/shutdown":
+                ok, detail = docker_action("stop")
                 cfg["desktopState"] = "stopped"
                 save_config(cfg)
-                self._send_json(200, {"ok": True, "desktopState": "stopped"})
+                self._send_json(200, {"ok": True, "desktopState": "stopped", "containerStopped": ok, "detail": detail})
                 return
 
         self._send_json(404, {"error": "Not found"})
