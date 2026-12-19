@@ -9,18 +9,22 @@ services:
   manager:
     image: ghcr.io/mrday7s1204/dockbox-desktop-manager:latest
     restart: on-failure
-    mem_limit: "128m"
+    mem_limit: "64m"
     environment:
       - PORT=8080
       - DATA_DIR=/data
-      - SELKIES_URL=http://desktop:3000
+      - DESKTOP_HOST=desktop
+      - DESKTOP_PORT=3000
+      - DESKTOP_CONTAINER=dockbox-desktop_desktop_1
+      - DOCKER_SOCK=/var/run/docker.sock
     volumes:
       - ${APP_DATA_DIR}/data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
 
   desktop:
     image: lscr.io/linuxserver/webtop:alpine-xfce
-    restart: on-failure
-    stop_grace_period: 30s
+    restart: "no"
+    stop_grace_period: 15s
     shm_size: "256mb"
     mem_limit: "2g"
     cpus: "1.5"
