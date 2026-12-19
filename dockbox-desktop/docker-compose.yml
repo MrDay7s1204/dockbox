@@ -3,8 +3,19 @@ version: "3.7"
 services:
   app_proxy:
     environment:
-      APP_HOST: dockbox-desktop_desktop_1
-      APP_PORT: 3000
+      APP_HOST: dockbox-desktop_manager_1
+      APP_PORT: 8080
+
+  manager:
+    image: ghcr.io/mrday7s1204/dockbox-desktop-manager:latest
+    restart: on-failure
+    mem_limit: "128m"
+    environment:
+      - PORT=8080
+      - DATA_DIR=/data
+      - SELKIES_URL=http://desktop:3000
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
 
   desktop:
     image: lscr.io/linuxserver/webtop:alpine-xfce
