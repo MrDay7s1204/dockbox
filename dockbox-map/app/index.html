@@ -144,7 +144,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   </div>
 </header>
 
-<svg id="map" class="canvas" viewBox="0 0 1200 760" aria-label="Network topology map">
+<svg id="map" class="canvas" viewBox="0 0 1200 840" aria-label="Network topology map">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#888888"/>
@@ -223,7 +223,7 @@ function layoutTree(nodes) {
 
 function layoutCircular(nodes) {
   const pos = new Map();
-  const cx = 600, cy = 385;
+  const cx = 600, cy = 435;
   const subs = nodes.filter((n) => n.type === "subnet");
   const hosts = nodes.filter((n) => n.type === "host");
   const nets = nodes.filter((n) => n.type === "network");
@@ -231,7 +231,7 @@ function layoutCircular(nodes) {
 
   subs.forEach((n, i) => {
     const a = (Math.PI * 2 * i) / Math.max(1, subs.length) - Math.PI / 2;
-    const r = subs.length > 1 ? 58 : 0;
+    const r = subs.length > 1 ? 65 : 0;
     pos.set(n.id, { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r });
   });
   const ring = (arr, r, offset = -Math.PI / 2) => {
@@ -240,9 +240,9 @@ function layoutCircular(nodes) {
       pos.set(n.id, { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r });
     });
   };
-  ring(hosts, 175);
-  ring(nets, 255, -Math.PI / 4);
-  ring(ctrs, 325, -Math.PI / 6);
+  ring(hosts, 155, -Math.PI / 2);
+  ring(nets, 230, -Math.PI / 4);
+  ring(ctrs, 305, -Math.PI / 6);
   return pos;
 }
 
