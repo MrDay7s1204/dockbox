@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dockbox Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --md-sys-color-surface:#111111;
+  --md-sys-color-surface-container-lowest:#161616;
+  --md-sys-color-surface-container-low:#1B1B1B;
+  --md-sys-color-surface-container:#202020;
+  --md-sys-color-surface-container-high:#252525;
+  --md-sys-color-surface-container-highest:#2A2A2A;
+  --md-sys-color-on-surface:#F2F2F2;
+  --md-sys-color-on-surface-variant:#B0B0B0;
+  --md-sys-color-outline:#888888;
+  --md-sys-color-outline-variant:#2F2F2F;
+  --md-sys-color-primary:#F2F2F2;
+  --md-sys-color-on-primary:#111111;
+  --md-sys-color-secondary-container:#252525;
+  --md-sys-color-on-secondary-container:#F2F2F2;
+  --md-sys-shape-corner-full:9999px;
+  --md-sys-shape-corner-large:20px;
+  --md-sys-shape-corner-small:6px;
+  --md-sys-motion-spring:cubic-bezier(0.34,1.56,0.64,1);
+  --font:'Plus Jakarta Sans','Instrument Sans','Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{
+  background:var(--md-sys-color-surface);
+  color:var(--md-sys-color-on-surface);
+  font-family:var(--font);
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+  min-height:100dvh;
+}
+*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--md-sys-color-on-surface);outline-offset:2px}
+
+.topbar{
+  position:fixed;top:16px;left:16px;right:16px;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  z-index:20;pointer-events:none;
+}
+.topbar > *{pointer-events:auto}
+.brand{display:flex;align-items:baseline;gap:12px;padding:10px 18px;border-radius:var(--md-sys-shape-corner-full);background:var(--md-sys-color-surface-container-low);border:1px solid var(--md-sys-color-outline-variant)}
+.brand-name{font-size:15px;font-weight:700;letter-spacing:-.02em}
+.brand-count{font-size:13px;color:var(--md-sys-color-on-surface-variant);font-variant-numeric:tabular-nums}
+
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seg{
+  position:relative;display:grid;grid-template-columns:repeat(2,1fr);padding:4px;
+  border-radius:var(--md-sys-shape-corner-full);
+  background:var(--md-sys-color-surface-container-high);
+  border:1px solid var(--md-sys-color-outline-variant);
+  min-height:42px;width:180px;
+}
+.seg-thumb{
+  position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / 2);
+  border-radius:var(--md-sys-shape-corner-full);
+  background:var(--md-sys-color-primary);
+  transition:transform .5s var(--md-sys-motion-spring);
+}
+.seg button{position:relative;z-index:1;font-size:13px;font-weight:600;transition:color .2s ease}
+.seg button[aria-pressed="true"]{color:var(--md-sys-color-on-primary)}
+
+.btn{
+  padding:10px 16px;min-height:42px;
+  border-radius:var(--md-sys-shape-corner-full);
+  background:var(--md-sys-color-secondary-container);
+  color:var(--md-sys-color-on-secondary-container);
+  border:1px solid var(--md-sys-color-outline-variant);
+  font-size:13px;font-weight:600;
+  transition:transform .45s var(--md-sys-motion-spring),border-radius .45s var(--md-sys-motion-spring),background .2s ease;
+}
+.btn:hover{background:var(--md-sys-color-surface-container-highest)}
+.btn:active{transform:scale(.93);border-radius:14px}
+
+.canvas{width:100vw;height:100dvh;display:block;cursor:grab}
+.canvas.panning{cursor:grabbing}
+
+.panel{
+  position:fixed;right:16px;width:256px;padding:18px;
+  border-radius:var(--md-sys-shape-corner-large);
+  background:var(--md-sys-color-surface-container-low);
+  border:1px solid var(--md-sys-color-outline-variant);
+  z-index:15;
+}
+.info-panel{top:72px}
+.legend-panel{bottom:16px}
+.panel-title{font-size:14px;font-weight:700;letter-spacing:-.01em;margin-bottom:10px}
+.row{
+  display:flex;justify-content:space-between;gap:10px;
+  padding:8px 0;border-top:1px solid var(--md-sys-color-outline-variant);
+  font-size:13px;
+}
+.row:last-child{border-bottom:1px solid var(--md-sys-color-outline-variant)}
+.row-k{color:var(--md-sys-color-on-surface-variant)}
+.row-v{font-weight:600;text-align:right;font-variant-numeric:tabular-nums;word-break:break-word}
+
+.legend-item{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--md-sys-color-on-surface-variant);padding:5px 0}
+.swatch-pill{width:20px;height:10px;border-radius:9999px;background:var(--md-sys-color-primary);flex:none}
+.swatch-pill-outline{width:20px;height:10px;border-radius:9999px;border:1.5px solid var(--md-sys-color-on-surface);flex:none}
+.swatch-dot{width:12px;height:12px;border-radius:9999px;background:var(--md-sys-color-on-surface);flex:none;margin:0 4px}
+.swatch-ring{width:12px;height:12px;border-radius:9999px;border:2px solid var(--md-sys-color-on-surface-variant);flex:none;margin:0 4px}
+.swatch-dash{width:20px;border-top:1.5px dashed var(--md-sys-color-outline);flex:none}
+
+.node-group{cursor:pointer}
+.node-label{fill:var(--md-sys-color-on-surface);font-size:12px;font-weight:500;text-anchor:middle}
+.node-label-dark{fill:var(--md-sys-color-on-primary);font-size:12px;font-weight:700;text-anchor:middle}
+.node-sub{fill:var(--md-sys-color-on-surface-variant);font-size:11px;text-anchor:middle}
+.edge{fill:none;stroke:var(--md-sys-color-outline);stroke-width:1.4}
+.edge.dashed{stroke-dasharray:5 5}
+
+@media (max-width:760px){
+  .info-panel{display:none}
+  .legend-panel{left:16px;right:auto}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-name">Dockbox Map</span>
+    <span id="counts" class="brand-count">Scanning...</span>
+  </div>
+
+  <div class="controls">
+    <div class="seg" id="layout-seg" role="group" aria-label="Layout style">
+      <div class="seg-thumb" aria-hidden="true"></div>
+      <button type="button" data-layout="tree" aria-pressed="true">Tree</button>
+      <button type="button" data-layout="circular" aria-pressed="false">Circular</button>
+    </div>
+    <button id="btn-reset" type="button" class="btn">Reset view</button>
+    <button id="btn-scan" type="button" class="btn">Rescan</button>
+  </div>
+</header>
+
+<svg id="map" class="canvas" viewBox="0 0 1200 760" aria-label="Network topology map">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#888888"/>
+    </marker>
+  </defs>
+  <g id="viewport">
+    <g id="edges-layer"></g>
+    <g id="nodes-layer"></g>
+  </g>
+</svg>
+
+<aside class="panel info-panel" aria-label="Node info">
+  <div id="info-title" class="panel-title">Subnet Info</div>
+  <div id="info-rows"></div>
+</aside>
+
+<aside class="panel legend-panel" aria-label="Legend">
+  <div class="panel-title">Legend</div>
+  <div class="legend-item"><span class="swatch-pill"></span><span>Subnet Hub</span></div>
+  <div class="legend-item"><span class="swatch-dot"></span><span>LAN Host</span></div>
+  <div class="legend-item"><span class="swatch-pill-outline"></span><span>Docker Network</span></div>
+  <div class="legend-item"><span class="swatch-ring"></span><span>Container</span></div>
+  <div class="legend-item"><span class="swatch-dash"></span><span>Inter-subnet Route</span></div>
+</aside>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const SVG_NS = "http://www.w3.org/2000/svg";
+const state = {
+  layout: "tree",
+  data: { nodes: [], edges: [] },
+  selectedId: null,
+  tx: 0, ty: 0, scale: 1,
+};
+
+function el(tag, attrs = {}) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  return node;
+}
+
+function showInfo(node) {
+  if (!node) return;
+  $("info-title").textContent = node.type === "subnet" ? "Subnet Info" : node.label.replace(/\n/g, " ");
+  const rows = $("info-rows");
+  rows.innerHTML = "";
+  const entries = Object.entries(node.meta || { Type: node.type });
+  entries.forEach(([k, v]) => {
+    const r = document.createElement("div");
+    r.className = "row";
+    r.innerHTML = `<span class="row-k">${k}</span><span class="row-v">${v}</span>`;
+    rows.appendChild(r);
+  });
+}
+
+function layoutTree(nodes) {
+  const pos = new Map();
+  const tiers = [
+    nodes.filter((n) => n.type === "subnet"),
+    nodes.filter((n) => n.type === "host"),
+    nodes.filter((n) => n.type === "network"),
+    nodes.filter((n) => n.type === "container"),
+  ];
+  const ys = [120, 300, 480, 650];
+  tiers.forEach((tier, ti) => {
+    if (!tier.length) return;
+    const span = Math.min(980, Math.max(220, (tier.length - 1) * 150));
+    const startX = 600 - span / 2;
+    tier.forEach((n, i) => {
+      const x = tier.length === 1 ? 600 : startX + (span * i) / (tier.length - 1);
+      pos.set(n.id, { x, y: ys[ti] });
+    });
+  });
+  return pos;
+}
+
+function layoutCircular(nodes) {
+  const pos = new Map();
+  const cx = 600, cy = 385;
+  const subs = nodes.filter((n) => n.type === "subnet");
+  const hosts = nodes.filter((n) => n.type === "host");
+  const nets = nodes.filter((n) => n.type === "network");
+  const ctrs = nodes.filter((n) => n.type === "container");
+
+  subs.forEach((n, i) => {
+    const a = (Math.PI * 2 * i) / Math.max(1, subs.length) - Math.PI / 2;
+    const r = subs.length > 1 ? 58 : 0;
+    pos.set(n.id, { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r });
+  });
+  const ring = (arr, r, offset = -Math.PI / 2) => {
+    arr.forEach((n, i) => {
+      const a = offset + (Math.PI * 2 * i) / Math.max(1, arr.length);
+      pos.set(n.id, { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r });
+    });
+  };
+  ring(hosts, 175);
+  ring(nets, 255, -Math.PI / 4);
+  ring(ctrs, 325, -Math.PI / 6);
+  return pos;
+}
+
+function render() {
+  const { nodes, edges } = state.data;
+  const pos = state.layout === "tree" ? layoutTree(nodes) : layoutCircular(nodes);
+  const eLayer = $("edges-layer");
+  const nLayer = $("nodes-layer");
+  eLayer.innerHTML = "";
+  nLayer.innerHTML = "";
+
+  edges.forEach((e) => {
+    const a = pos.get(e.from);
+    const b = pos.get(e.to);
+    if (!a || !b) return;
+    const mx = (a.x + b.x) / 2;
+    const my = (a.y + b.y) / 2;
+    const curve = state.layout === "tree" ? `M ${a.x} ${a.y} Q ${mx} ${a.y + (b.y - a.y) * 0.35} ${b.x} ${b.y}` : `M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}`;
+    eLayer.appendChild(el("path", {
+      d: curve,
+      class: e.dashed ? "edge dashed" : "edge",
+      "marker-end": "url(#arrow)",
+    }));
+  });
+
+  nodes.forEach((n) => {
+    const p = pos.get(n.id);
+    if (!p) return;
+    const g = el("g", { class: "node-group", transform: `translate(${p.x},${p.y})` });
+    if (n.type === "subnet") {
+      const w = Math.max(96, n.label.length * 8 + 26);
+      g.appendChild(el("rect", { x: -w / 2, y: -15, width: w, height: 30, rx: 15, fill: "#F2F2F2" }));
+      const t = el("text", { y: 4, class: "node-label-dark" });
+      t.textContent = n.label;
+      g.appendChild(t);
+    } else if (n.type === "network") {
+      const w = Math.max(110, n.label.length * 7.2 + 24);
+      g.appendChild(el("rect", { x: -w / 2, y: -14, width: w, height: 28, rx: 14, fill: "#1B1B1B", stroke: "#F2F2F2", "stroke-width": 1.4 }));
+      const t = el("text", { y: 4, class: "node-label" });
+      t.textContent = n.label;
+      g.appendChild(t);
+    } else if (n.type === "host") {
+      g.appendChild(el("circle", { r: 16, fill: "#F2F2F2" }));
+      const parts = n.label.split("\n");
+      const t1 = el("text", { y: 32, class: "node-label" });
+      t1.textContent = parts[0];
+      g.appendChild(t1);
+      if (parts[1]) {
+        const t2 = el("text", { y: 46, class: "node-sub" });
+        t2.textContent = parts[1];
+        g.appendChild(t2);
+      }
+    } else {
+      g.appendChild(el("circle", { r: 15, fill: "#202020", stroke: "#B0B0B0", "stroke-width": 2 }));
+      const t = el("text", { y: 31, class: "node-label" });
+      t.textContent = n.label;
+      g.appendChild(t);
+    }
+    g.addEventListener("click", (ev) => { ev.stopPropagation(); showInfo(n); });
+    nLayer.appendChild(g);
+  });
+
+  $("counts").textContent = `${nodes.length} nodes · ${edges.length} links`;
+  const firstSubnet = nodes.find((n) => n.type === "subnet") || nodes[0];
+  if (!state.selectedId && firstSubnet) showInfo(firstSubnet);
+}
+
+function applyTransform() {
+  $("viewport").setAttribute("transform", `translate(${state.tx},${state.ty}) scale(${state.scale})`);
+}
+
+// Pan & zoom
+const svg = $("map");
+let panning = false, sx = 0, sy = 0, otx = 0, oty = 0;
+svg.addEventListener("pointerdown", (e) => {
+  panning = true; sx = e.clientX; sy = e.clientY; otx = state.tx; oty = state.ty;
+  svg.classList.add("panning");
+});
+window.addEventListener("pointermove", (e) => {
+  if (!panning) return;
+  state.tx = otx + (e.clientX - sx);
+  state.ty = oty + (e.clientY - sy);
+  applyTransform();
+});
+window.addEventListener("pointerup", () => { panning = false; svg.classList.remove("panning"); });
+svg.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  const f = e.deltaY > 0 ? 0.92 : 1.08;
+  state.scale = Math.min(2.4, Math.max(0.45, state.scale * f));
+  applyTransform();
+}, { passive: false });
+
+// Layout switcher
+$("layout-seg").querySelectorAll("button").forEach((btn, idx) => {
+  btn.addEventListener("click", () => {
+    state.layout = btn.dataset.layout;
+    $("layout-seg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    $("layout-seg").querySelector(".seg-thumb").style.transform = `translateX(${idx * 100}%)`;
+    render();
+  });
+});
+
+$("btn-reset").addEventListener("click", () => { state.tx = 0; state.ty = 0; state.scale = 1; applyTransform(); });
+
+async function loadMap(endpoint = "/api/map") {
+  $("counts").textContent = "Scanning...";
+  const res = await fetch(endpoint, { method: endpoint === "/api/scan" ? "POST" : "GET" });
+  state.data = await res.json();
+  render();
+}
+
+$("btn-scan").addEventListener("click", () => loadMap("/api/scan"));
+loadMap();
+</script>
+</body>
+</html>
