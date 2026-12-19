@@ -48,26 +48,18 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .page{
   min-height:100dvh;
   padding:clamp(24px,5vw,72px);
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  align-items:flex-start;
-  gap:36px;
+  display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:36px;
   transition:opacity .35s ease,transform .45s var(--md-sys-motion-spring);
 }
 .page.leaving{opacity:0;transform:scale(1.02);pointer-events:none}
 
 .display{
-  font-weight:800;
-  letter-spacing:-.04em;
-  line-height:1.05;
-  font-size:clamp(52px,10.5vw,148px);
-  max-width:9ch;
+  font-weight:800;letter-spacing:-.04em;line-height:1.05;
+  font-size:clamp(52px,10.5vw,148px);max-width:9ch;
 }
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:10px;
-  padding:14px 28px;
-  min-height:48px;
+  padding:14px 28px;min-height:48px;
   border-radius:var(--md-sys-shape-corner-full);
   font-weight:600;font-size:15px;
   transition:transform .5s var(--md-sys-motion-spring),border-radius .5s var(--md-sys-motion-spring),background .2s ease;
@@ -80,46 +72,49 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .desktop-shell{position:relative;height:100dvh;width:100%;background:var(--md-sys-color-surface)}
 .desktop-frame{width:100%;height:100%;border:0;display:block}
 
-/* Hover-activated left sidebar */
-.hover-zone{
+/* Draggable pill button (starts top-left) */
+.pill-btn{
   position:fixed;
-  left:0;top:0;bottom:0;
-  width:24px;
-  z-index:40;
+  left:14px;
+  top:14px;
+  height:36px;
+  padding:0 14px;
+  border-radius:var(--md-sys-shape-corner-full);
+  background:var(--md-sys-color-primary);
+  color:var(--md-sys-color-on-primary);
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:13px;font-weight:600;
+  z-index:55;
+  touch-action:none;
+  user-select:none;
+  cursor:grab;
+  transition:transform .4s var(--md-sys-motion-spring),border-radius .4s var(--md-sys-motion-spring);
+}
+.pill-btn.dragging{cursor:grabbing;transition:none}
+.pill-btn:active{transform:scale(.94);border-radius:14px}
+
+.scrim{
+  position:fixed;inset:0;
+  background:rgba(17,17,17,.35);
+  z-index:60;
+  display:flex;align-items:center;justify-content:flex-start;
+  padding:16px;
 }
 .sidebar{
-  position:fixed;
-  left:12px;
-  top:50%;
-  transform:translate(-115%,-50%);
-  width:240px;
+  width:250px;
   padding:20px;
   border-radius:24px;
   background:var(--md-sys-color-surface-container-lowest);
   border:1px solid var(--md-sys-color-outline-variant);
-  display:flex;
-  flex-direction:column;
-  gap:16px;
-  z-index:50;
-  transition:transform .45s var(--md-sys-motion-spring);
+  display:flex;flex-direction:column;gap:16px;
 }
-.hover-zone:hover + .sidebar,
-.sidebar:hover,
-.sidebar:focus-within{
-  transform:translate(0,-50%);
-}
-.edge-handle{
-  position:fixed;
-  left:6px;
-  top:50%;
-  transform:translateY(-50%);
-  width:4px;
-  height:44px;
+.sidebar-head{display:flex;justify-content:space-between;align-items:center}
+.sidebar-title{font-size:16px;font-weight:700;letter-spacing:-.02em}
+.icon-btn{
+  width:36px;height:36px;
   border-radius:var(--md-sys-shape-corner-full);
-  background:var(--md-sys-color-primary);
-  opacity:.5;
-  z-index:39;
-  pointer-events:none;
+  background:var(--md-sys-color-secondary-container);
+  display:flex;align-items:center;justify-content:center;
 }
 .stat{display:grid;gap:6px}
 .stat-head{display:flex;justify-content:space-between;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -156,9 +151,22 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
 <main id="view-running" class="desktop-shell" hidden>
   <iframe id="desktop-frame" class="desktop-frame" title="Dockbox Desktop" src="about:blank"></iframe>
-  <div class="edge-handle" aria-hidden="true"></div>
-  <div class="hover-zone" aria-hidden="true"></div>
-  <aside class="sidebar" aria-label="Resources and power">
+
+  <button id="pill-btn" class="pill-btn" type="button" aria-label="Open menu">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16M4 16h16"/></svg>
+    <span>Dockbox</span>
+  </button>
+</main>
+
+<div id="scrim" class="scrim" hidden>
+  <aside class="sidebar" role="dialog" aria-modal="true" aria-label="Resources and power">
+    <div class="sidebar-head">
+      <span class="sidebar-title">Dockbox</span>
+      <button id="btn-close" class="icon-btn" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
     <div class="stat">
       <div class="stat-head">
         <span class="stat-label">CPU</span>
@@ -177,7 +185,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
     <button id="btn-shutdown" type="button" class="btn tonal">Shut down</button>
   </aside>
-</main>
+</div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -219,6 +227,7 @@ function syncView() {
     if (!pollTimer) pollTimer = setInterval(pollResources, 2500);
   } else {
     $("desktop-frame").setAttribute("src", "about:blank");
+    $("scrim").hidden = true;
     if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
   }
 }
@@ -234,8 +243,77 @@ async function startDesktop(fromId, endpoint) {
   }, 260);
 }
 
+// Draggable edge-snapping pill
+const pill = $("pill-btn");
+let dragging = false, moved = false, startX = 0, startY = 0, origL = 14, origT = 14;
+
+function applyPillPos(left, top) {
+  const maxL = Math.max(8, window.innerWidth - pill.offsetWidth - 8);
+  const maxT = Math.max(8, window.innerHeight - pill.offsetHeight - 8);
+  const l = Math.min(Math.max(8, left), maxL);
+  const t = Math.min(Math.max(8, top), maxT);
+  pill.style.left = `${l}px`;
+  pill.style.top = `${t}px`;
+}
+
+function snapToEdge(left, top) {
+  const maxL = Math.max(8, window.innerWidth - pill.offsetWidth - 8);
+  const maxT = Math.max(8, window.innerHeight - pill.offsetHeight - 8);
+  const dists = [
+    { side: "left", d: left },
+    { side: "right", d: maxL - left },
+    { side: "top", d: top },
+    { side: "bottom", d: maxT - top },
+  ].sort((a, b) => a.d - b.d);
+  let l = left, t = top;
+  if (dists[0].side === "left") l = 12;
+  if (dists[0].side === "right") l = maxL - 4;
+  if (dists[0].side === "top") t = 12;
+  if (dists[0].side === "bottom") t = maxT - 4;
+  applyPillPos(l, t);
+  try { localStorage.setItem("dockbox-pill-pos", JSON.stringify({ l, t })); } catch {}
+}
+
+try {
+  const saved = JSON.parse(localStorage.getItem("dockbox-pill-pos") || "null");
+  if (saved) applyPillPos(saved.l, saved.t);
+} catch {}
+
+pill.addEventListener("pointerdown", (e) => {
+  dragging = true; moved = false;
+  startX = e.clientX; startY = e.clientY;
+  const r = pill.getBoundingClientRect();
+  origL = r.left; origT = r.top;
+  pill.classList.add("dragging");
+  pill.setPointerCapture(e.pointerId);
+});
+
+pill.addEventListener("pointermove", (e) => {
+  if (!dragging) return;
+  const dx = e.clientX - startX;
+  const dy = e.clientY - startY;
+  if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+  if (moved) applyPillPos(origL + dx, origT + dy);
+});
+
+pill.addEventListener("pointerup", (e) => {
+  if (!dragging) return;
+  dragging = false;
+  pill.classList.remove("dragging");
+  pill.releasePointerCapture(e.pointerId);
+  if (moved) {
+    const r = pill.getBoundingClientRect();
+    snapToEdge(r.left, r.top);
+  } else {
+    $("scrim").hidden = !$("scrim").hidden;
+    if (!$("scrim").hidden) pollResources();
+  }
+});
+
 $("btn-begin").addEventListener("click", () => startDesktop("view-setup", "/api/begin"));
 $("btn-boot").addEventListener("click", () => startDesktop("view-stopped", "/api/boot"));
+$("btn-close").addEventListener("click", () => { $("scrim").hidden = true; });
+$("scrim").addEventListener("click", (e) => { if (e.target === $("scrim")) $("scrim").hidden = true; });
 
 $("btn-shutdown").addEventListener("click", async () => {
   await fetch("/api/shutdown", { method: "POST" });
