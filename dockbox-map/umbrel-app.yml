@@ -1,0 +1,26 @@
+manifestVersion: 1
+id: dockbox-map
+name: Dockbox Map
+tagline: A lightweight live network topology map in monochrome dark style
+category: Networking
+version: "1.0.0"
+port: 8080
+icon: https://raw.githubusercontent.com/MrDay7s1204/dockbox/main/dockbox-desktop/icon.png
+description: >-
+  Discover your LAN subnets, hosts, Docker networks, and containers on a live
+  interactive topology map. Switch between Tree and Circular layouts, click any
+  node to inspect details, and pan or zoom with minimal resource usage.
+developer: Dockbox
+website: https://github.com/MrDay7s1204/dockbox
+repo: https://github.com/MrDay7s1204/dockbox
+support: https://github.com/MrDay7s1204/dockbox/issues
+submitter: MrDay7s1204
+submission: https://github.com/getumbrel/umbrel-community-app-store
+gallery: []
+releaseNotes: >-
+  Initial release of Dockbox Map with live ARP + Docker discovery, Tree and Circular
+  layouts, and monochrome dark UI.
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
