@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Selkies Desktop</title>
+<title>Dockbox Desktop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
@@ -30,6 +30,22 @@
   --md-sys-motion-spring:cubic-bezier(0.34,1.56,0.64,1);
   --font:'Plus Jakarta Sans','Instrument Sans','Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
 }
+:root[data-theme="dark"]{
+  --md-sys-color-surface:#111111;
+  --md-sys-color-surface-container-lowest:#161616;
+  --md-sys-color-surface-container-low:#1B1B1B;
+  --md-sys-color-surface-container:#202020;
+  --md-sys-color-surface-container-high:#252525;
+  --md-sys-color-surface-container-highest:#2A2A2A;
+  --md-sys-color-on-surface:#F2F2F2;
+  --md-sys-color-on-surface-variant:#B0B0B0;
+  --md-sys-color-outline:#888888;
+  --md-sys-color-outline-variant:#2F2F2F;
+  --md-sys-color-primary:#F2F2F2;
+  --md-sys-color-on-primary:#111111;
+  --md-sys-color-secondary-container:#252525;
+  --md-sys-color-on-secondary-container:#F2F2F2;
+}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{
@@ -38,6 +54,7 @@ body{
   font-family:var(--font);
   -webkit-font-smoothing:antialiased;
   min-height:100dvh;
+  transition:background .25s ease,color .25s ease;
 }
 *{scrollbar-width:none}*::-webkit-scrollbar{display:none}
 [hidden]{display:none!important}
@@ -55,131 +72,97 @@ button{cursor:pointer}
 .split-form{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 .split-ledger{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:end}
 
-.display{
-  font-weight:800;
-  letter-spacing:-.04em;
-  line-height:1.05;
-  font-size:clamp(44px,8vw,120px);
-  max-width:9ch;
-}
-.headline{
-  font-weight:700;
-  letter-spacing:-.03em;
-  line-height:1.1;
-  font-size:clamp(28px,3.5vw,44px);
-}
-.lead{
-  color:var(--md-sys-color-on-surface-variant);
-  font-size:16px;
-  line-height:1.45;
-  max-width:46ch;
-  margin-top:20px;
-}
-.idx{
-  color:var(--md-sys-color-outline);
-  font-variant-numeric:tabular-nums;
-  font-size:14px;
-  font-weight:600;
-}
+.display{font-weight:800;letter-spacing:-.04em;line-height:1.05;font-size:clamp(44px,8vw,112px);max-width:9ch}
+.headline{font-weight:700;letter-spacing:-.03em;line-height:1.1;font-size:clamp(26px,3.2vw,38px)}
+.lead{color:var(--md-sys-color-on-surface-variant);font-size:16px;line-height:1.45;max-width:46ch;margin-top:20px}
+.idx{color:var(--md-sys-color-outline);font-variant-numeric:tabular-nums;font-size:14px;font-weight:600}
 .muted{color:var(--md-sys-color-on-surface-variant);font-size:14px}
 
-.field{display:grid;gap:10px;margin-bottom:28px}
+.field{display:grid;gap:10px;margin-bottom:24px}
 .field label{font-size:14px;color:var(--md-sys-color-on-surface-variant);font-weight:500}
 .input{
   background:var(--md-sys-color-surface-container-high);
   border-radius:var(--md-sys-shape-corner-full);
-  padding:15px 24px;
-  font-size:17px;
-  min-height:52px;
+  padding:14px 22px;
+  font-size:16px;
+  min-height:48px;
+  width:100%;
   transition:border-radius .45s var(--md-sys-motion-spring),background .2s ease;
 }
-.input:focus{
-  background:var(--md-sys-color-surface-container-highest);
-  border-radius:var(--md-sys-shape-corner-large);
-  outline:none;
-}
-.error{font-size:14px;font-weight:600;margin-top:6px}
+.input:focus{background:var(--md-sys-color-surface-container-highest);border-radius:var(--md-sys-shape-corner-large);outline:none}
+.error{font-size:14px;font-weight:600;margin-top:4px}
 
-@keyframes shake{
-  0%,100%{transform:translateX(0)}
-  25%{transform:translateX(-6px)}
-  75%{transform:translateX(6px)}
-}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .shake{animation:shake .28s ease}
 
 .seg{
   position:relative;
   display:grid;
-  grid-template-columns:repeat(4,1fr);
+  grid-template-columns:repeat(var(--n,4),1fr);
   padding:4px;
   border-radius:var(--md-sys-shape-corner-full);
   background:var(--md-sys-color-surface-container-high);
   min-height:48px;
 }
 .seg-thumb{
-  position:absolute;
-  top:4px;bottom:4px;left:4px;
-  width:calc((100% - 8px) / 4);
+  position:absolute;top:4px;bottom:4px;left:4px;
+  width:calc((100% - 8px) / var(--n,4));
   border-radius:var(--md-sys-shape-corner-full);
   background:var(--md-sys-color-primary);
   transition:transform .5s var(--md-sys-motion-spring);
 }
 .seg button{
-  position:relative;z-index:1;
-  min-height:44px;
-  font-size:14px;font-weight:600;
-  font-variant-numeric:tabular-nums;
-  color:var(--md-sys-color-on-surface);
+  position:relative;z-index:1;min-height:40px;
+  font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;
   transition:color .2s ease;
 }
 .seg button[aria-pressed="true"]{color:var(--md-sys-color-on-primary)}
 
-.rows{margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{
+  padding:8px 14px;border-radius:var(--md-sys-shape-corner-full);
+  background:var(--md-sys-color-secondary-container);
+  color:var(--md-sys-color-on-secondary-container);
+  font-size:13px;font-weight:600;min-height:36px;
+  transition:transform .4s var(--md-sys-motion-spring),background .2s ease;
+}
+.chip:active{transform:scale(.94)}
+.chip[aria-pressed="true"]{background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)}
+
+.rows{margin-top:6px;max-height:300px;overflow:auto}
 .row{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:16px;
-  padding:13px 10px;
-  min-height:52px;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:12px 10px;min-height:50px;
   border-top:1px solid var(--md-sys-color-outline-variant);
   transition:background .2s ease,border-radius .2s ease;
 }
 .row:last-child{border-bottom:1px solid var(--md-sys-color-outline-variant)}
 .row:hover{background:var(--md-sys-color-surface-container-low);border-radius:var(--md-sys-shape-corner-small)}
-.row-left{display:flex;align-items:center;gap:14px}
+.row-left{display:flex;align-items:center;gap:12px;min-width:0}
 .row-name{font-size:15px;font-weight:600}
-.row-val{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--md-sys-color-on-surface-variant)}
+.row-meta{font-size:13px;color:var(--md-sys-color-on-surface-variant)}
+.row-val{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--md-sys-color-on-surface-variant)}
 
 .switch{
-  position:relative;
-  width:46px;height:28px;
+  position:relative;width:46px;height:28px;flex:none;
   border-radius:var(--md-sys-shape-corner-full);
   background:var(--md-sys-color-surface-container-highest);
-  flex:none;
   transition:background .2s ease;
 }
 .switch::after{
-  content:"";
-  position:absolute;
-  top:4px;left:4px;
-  width:20px;height:20px;
+  content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;
   border-radius:var(--md-sys-shape-corner-full);
   background:var(--md-sys-color-outline);
   transition:transform .45s var(--md-sys-motion-spring),background .2s ease;
 }
 .switch[aria-checked="true"]{background:var(--md-sys-color-primary)}
-.switch[aria-checked="true"]::after{
-  transform:translateX(18px);
-  background:var(--md-sys-color-on-primary);
-}
+.switch[aria-checked="true"]::after{transform:translateX(18px);background:var(--md-sys-color-on-primary)}
 
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  padding:13px 22px;
-  min-height:46px;
+  padding:12px 20px;min-height:44px;
   border-radius:var(--md-sys-shape-corner-full);
-  font-weight:600;font-size:15px;
+  font-weight:600;font-size:14px;
   transition:transform .5s var(--md-sys-motion-spring),border-radius .5s var(--md-sys-motion-spring),background .2s ease;
 }
 .btn:active{transform:scale(.92);border-radius:14px}
@@ -187,71 +170,48 @@ button{cursor:pointer}
 .btn.filled{background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)}
 .btn.tonal{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)}
 .btn.tonal:hover{background:var(--md-sys-color-surface-container-highest)}
-.actions{display:flex;justify-content:flex-end;gap:12px;margin-top:28px;flex-wrap:wrap}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px;flex-wrap:wrap}
 
-/* Running desktop view + left-edge pill */
 .desktop-shell{position:relative;height:100dvh;width:100%;background:var(--md-sys-color-surface)}
 .desktop-frame{width:100%;height:100%;border:0;display:block}
 .edge-pill{
-  position:fixed;
-  left:12px;
-  top:50%;
-  transform:translateY(-50%);
-  width:38px;
-  height:56px;
-  border-radius:var(--md-sys-shape-corner-full);
-  background:var(--md-sys-color-primary);
-  color:var(--md-sys-color-on-primary);
-  display:flex;align-items:center;justify-content:center;
-  z-index:40;
+  position:fixed;left:12px;top:50%;transform:translateY(-50%);
+  width:38px;height:56px;border-radius:var(--md-sys-shape-corner-full);
+  background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);
+  display:flex;align-items:center;justify-content:center;z-index:40;
   transition:transform .45s var(--md-sys-motion-spring),border-radius .45s var(--md-sys-motion-spring);
 }
 .edge-pill:active{transform:translateY(-50%) scale(.9);border-radius:14px}
 
 .scrim{
-  position:fixed;inset:0;
-  background:rgba(17,17,17,.4);
-  display:flex;align-items:center;justify-content:center;
-  padding:20px;
-  z-index:60;
+  position:fixed;inset:0;background:rgba(17,17,17,.4);
+  display:flex;align-items:center;justify-content:flex-start;
+  padding:16px;z-index:60;
 }
-.dialog{
-  width:min(520px,100%);
-  max-height:90dvh;
-  overflow:auto;
+.drawer{
+  width:min(460px,100%);height:calc(100dvh - 32px);overflow:auto;
   background:var(--md-sys-color-surface-container-lowest);
-  border-radius:28px;
-  padding:28px;
+  border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:20px;
 }
-.dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.dialog-head{display:flex;justify-content:space-between;align-items:center}
 .icon-btn{
-  width:44px;height:44px;
-  border-radius:var(--md-sys-shape-corner-full);
+  width:44px;height:44px;border-radius:var(--md-sys-shape-corner-full);
   background:var(--md-sys-color-secondary-container);
   display:flex;align-items:center;justify-content:center;
 }
+.inline-row{display:flex;gap:10px;align-items:center}
 
 .toast{
-  position:fixed;bottom:24px;left:50%;
-  transform:translate(-50%,24px) scale(.9);
-  opacity:0;
-  background:var(--md-sys-color-primary);
-  color:var(--md-sys-color-on-primary);
-  padding:11px 20px;
-  border-radius:var(--md-sys-shape-corner-full);
-  font-size:14px;font-weight:600;
-  pointer-events:none;
-  z-index:80;
+  position:fixed;bottom:24px;left:50%;transform:translate(-50%,24px) scale(.9);opacity:0;
+  background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);
+  padding:11px 20px;border-radius:var(--md-sys-shape-corner-full);
+  font-size:14px;font-weight:600;pointer-events:none;z-index:80;
   transition:transform .45s var(--md-sys-motion-spring),opacity .25s ease;
 }
 .toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
 
-@media (max-width:900px){
-  .split-form,.split-ledger{grid-template-columns:1fr;align-content:start}
-}
-@media (prefers-reduced-motion:reduce){
-  *{animation-duration:.01s!important;transition-duration:.01s!important}
-}
+@media (max-width:900px){.split-form,.split-ledger{grid-template-columns:1fr;align-content:start}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
 </head>
 <body>
@@ -259,8 +219,8 @@ button{cursor:pointer}
 <main id="view-setup" class="page split-form" hidden>
   <section>
     <p class="muted">01 / First run</p>
-    <h1 class="display" style="margin-top:12px">Selkies Desktop</h1>
-    <p class="lead">Set a password, choose apps to install, and pick a memory limit before booting your Linux desktop.</p>
+    <h1 class="display" style="margin-top:12px">Dockbox Desktop</h1>
+    <p class="lead">Set your password, choose apps from the store, and pick a memory limit before booting.</p>
   </section>
 
   <form id="setup-form" novalidate>
@@ -272,12 +232,12 @@ button{cursor:pointer}
 
     <div class="field">
       <label>Memory limit</label>
-      <div class="seg" id="setup-ram" role="group" aria-label="Memory limit">
+      <div class="seg" id="setup-ram" style="--n:4" role="group" aria-label="Memory limit">
         <div class="seg-thumb" aria-hidden="true"></div>
-        <button type="button" data-ram="2048" aria-pressed="false">2 GB</button>
-        <button type="button" data-ram="4096" aria-pressed="true">4 GB</button>
+        <button type="button" data-ram="1024" aria-pressed="false">1 GB</button>
+        <button type="button" data-ram="2048" aria-pressed="true">2 GB</button>
+        <button type="button" data-ram="4096" aria-pressed="false">4 GB</button>
         <button type="button" data-ram="6144" aria-pressed="false">6 GB</button>
-        <button type="button" data-ram="8192" aria-pressed="false">8 GB</button>
       </div>
     </div>
 
@@ -287,10 +247,7 @@ button{cursor:pointer}
     </div>
 
     <div class="actions">
-      <button type="submit" class="btn filled">
-        Start desktop
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-      </button>
+      <button type="submit" class="btn filled">Start desktop</button>
     </div>
   </form>
 </main>
@@ -306,7 +263,7 @@ button{cursor:pointer}
   </section>
 
   <section class="rows" aria-label="Saved configuration">
-    <div class="row"><span class="idx">01</span><span class="row-name">Memory limit</span><span id="stopped-ram" class="row-val">4 GB</span></div>
+    <div class="row"><span class="idx">01</span><span class="row-name">Memory limit</span><span id="stopped-ram" class="row-val">2 GB</span></div>
     <div class="row"><span class="idx">02</span><span class="row-name">Apps selected</span><span id="stopped-apps" class="row-val">1</span></div>
     <div class="row"><span class="idx">03</span><span class="row-name">User data</span><span class="row-val">Preserved</span></div>
     <div class="row"><span class="idx">04</span><span class="row-name">Umbrel idle state</span><span class="row-val">Low resource</span></div>
@@ -314,60 +271,84 @@ button{cursor:pointer}
 </main>
 
 <main id="view-running" class="desktop-shell" hidden>
-  <iframe id="desktop-frame" class="desktop-frame" title="Selkies Desktop" src="about:blank"></iframe>
-  <button id="edge-pill" class="edge-pill" type="button" aria-label="Open settings">
+  <iframe id="desktop-frame" class="desktop-frame" title="Dockbox Desktop" src="about:blank"></iframe>
+  <button id="edge-pill" class="edge-pill" type="button" aria-label="Open Dockbox sidebar">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16M4 16h16"/></svg>
   </button>
 </main>
 
 <div id="settings-scrim" class="scrim" hidden>
-  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <div class="dialog-head">
-      <h2 id="settings-title" class="headline">Settings</h2>
-      <button id="btn-close-settings" class="icon-btn" type="button" aria-label="Close settings">
+      <h2 id="settings-title" class="headline">Dockbox</h2>
+      <button id="btn-close-settings" class="icon-btn" type="button" aria-label="Close sidebar">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
 
-    <form id="settings-form" novalidate>
-      <div class="field">
-        <label for="settings-password">New password</label>
-        <input id="settings-password" class="input" type="password" autocomplete="new-password" placeholder="Leave blank to keep current">
-      </div>
+    <div class="seg" id="drawer-tabs" style="--n:2" role="tablist" aria-label="Sidebar sections">
+      <div class="seg-thumb" aria-hidden="true"></div>
+      <button type="button" data-tab="store" aria-pressed="true">App store</button>
+      <button type="button" data-tab="settings" aria-pressed="false">Settings</button>
+    </div>
 
+    <section id="tab-store">
+      <div class="field" style="margin-bottom:14px">
+        <input id="store-search" class="input" type="search" placeholder="Search apps">
+      </div>
+      <div class="chips" id="store-categories"></div>
+      <div class="rows" id="settings-apps"></div>
+    </section>
+
+    <section id="tab-settings" hidden>
       <div class="field">
-        <label>Memory limit</label>
-        <div class="seg" id="settings-ram" role="group" aria-label="Memory limit">
+        <label>Theme</label>
+        <div class="seg" id="theme-seg" style="--n:2" role="group" aria-label="Theme">
           <div class="seg-thumb" aria-hidden="true"></div>
-          <button type="button" data-ram="2048" aria-pressed="false">2 GB</button>
-          <button type="button" data-ram="4096" aria-pressed="true">4 GB</button>
-          <button type="button" data-ram="6144" aria-pressed="false">6 GB</button>
-          <button type="button" data-ram="8192" aria-pressed="false">8 GB</button>
+          <button type="button" data-theme="light" aria-pressed="true">Light</button>
+          <button type="button" data-theme="dark" aria-pressed="false">Dark</button>
         </div>
       </div>
 
       <div class="field">
-        <label>Apps</label>
-        <div class="rows" id="settings-apps"></div>
+        <label>Memory limit</label>
+        <div class="seg" id="settings-ram" style="--n:4" role="group" aria-label="Memory limit">
+          <div class="seg-thumb" aria-hidden="true"></div>
+          <button type="button" data-ram="1024" aria-pressed="false">1 GB</button>
+          <button type="button" data-ram="2048" aria-pressed="true">2 GB</button>
+          <button type="button" data-ram="4096" aria-pressed="false">4 GB</button>
+          <button type="button" data-ram="6144" aria-pressed="false">6 GB</button>
+        </div>
       </div>
 
-      <div class="actions" style="justify-content:space-between">
-        <button id="btn-shutdown" type="button" class="btn tonal">Shut down</button>
-        <button type="submit" class="btn filled">Save changes</button>
+      <div class="field">
+        <label for="new-password">Change password</label>
+        <div class="inline-row">
+          <input id="new-password" class="input" type="password" autocomplete="new-password" placeholder="New password">
+          <button id="btn-change-password" type="button" class="btn tonal">Update</button>
+        </div>
       </div>
-    </form>
-  </div>
+    </section>
+
+    <div class="actions" style="margin-top:auto;justify-content:space-between">
+      <button id="btn-shutdown" type="button" class="btn tonal">Shut down</button>
+      <button id="btn-save-settings" type="button" class="btn filled">Save changes</button>
+    </div>
+  </aside>
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
 const state = {
-  ramLimitMb: 4096,
+  ramLimitMb: 2048,
   apps: [],
   availableApps: [],
+  theme: "light",
   desktopState: "unconfigured",
-  selkiesUrl: "http://desktop:8080",
+  selkiesUrl: "/desktop/",
+  category: "All",
+  search: "",
 };
 
 const $ = (id) => document.getElementById(id);
@@ -380,24 +361,51 @@ function showToast(msg) {
   showToast.t = setTimeout(() => el.classList.remove("show"), 2200);
 }
 
-function setSeg(container, ram) {
-  const buttons = [...container.querySelectorAll("button")];
-  const idx = Math.max(0, buttons.findIndex((b) => Number(b.dataset.ram) === Number(ram)));
-  buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === idx)));
-  const thumb = container.querySelector(".seg-thumb");
-  thumb.style.transform = `translateX(${idx * 100}%)`;
+function applyTheme(theme) {
+  state.theme = theme === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", state.theme);
+  setSeg($("theme-seg"), "theme", state.theme);
 }
 
-function renderApps(container, selected, onToggle) {
+function setSeg(container, attr, value) {
+  const buttons = [...container.querySelectorAll("button")];
+  const idx = Math.max(0, buttons.findIndex((b) => String(b.dataset[attr]) === String(value)));
+  buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === idx)));
+  container.querySelector(".seg-thumb").style.transform = `translateX(${idx * 100}%)`;
+}
+
+function renderCategories() {
+  const cats = ["All", ...new Set(state.availableApps.map((a) => a.category))];
+  const el = $("store-categories");
+  el.innerHTML = "";
+  cats.forEach((cat) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip";
+    btn.textContent = cat;
+    btn.setAttribute("aria-pressed", String(state.category === cat));
+    btn.addEventListener("click", () => {
+      state.category = cat;
+      renderCategories();
+      renderStoreApps();
+    });
+    el.appendChild(btn);
+  });
+}
+
+function renderAppList(container, apps) {
   container.innerHTML = "";
-  state.availableApps.forEach((app, i) => {
+  apps.forEach((app, i) => {
     const row = document.createElement("div");
     row.className = "row";
-    const active = selected.includes(app.id);
+    const active = state.apps.includes(app.id);
     row.innerHTML = `
       <div class="row-left">
         <span class="idx">${String(i + 1).padStart(2, "0")}</span>
-        <span class="row-name">${app.name}</span>
+        <div>
+          <div class="row-name">${app.name}</div>
+          <div class="row-meta">${app.category}</div>
+        </div>
       </div>
       <div class="row-left">
         <span class="row-val">${app.size}</span>
@@ -408,50 +416,75 @@ function renderApps(container, selected, onToggle) {
     sw.addEventListener("click", () => {
       const next = sw.getAttribute("aria-checked") !== "true";
       sw.setAttribute("aria-checked", String(next));
-      onToggle(app.id, next);
+      state.apps = next ? [...new Set([...state.apps, app.id])] : state.apps.filter((x) => x !== app.id);
     });
     container.appendChild(row);
   });
+}
+
+function renderStoreApps() {
+  const q = state.search.trim().toLowerCase();
+  const filtered = state.availableApps.filter((a) => {
+    const catOk = state.category === "All" || a.category === state.category;
+    const qOk = !q || a.name.toLowerCase().includes(q) || a.category.toLowerCase().includes(q);
+    return catOk && qOk;
+  });
+  renderAppList($("settings-apps"), filtered);
 }
 
 function syncView() {
   $("view-setup").hidden = state.desktopState !== "unconfigured";
   $("view-stopped").hidden = state.desktopState !== "stopped";
   $("view-running").hidden = state.desktopState !== "running";
+  applyTheme(state.theme);
 
   if (state.desktopState === "unconfigured") {
-    setSeg($("setup-ram"), state.ramLimitMb);
-    renderApps($("setup-apps"), state.apps, (id, on) => {
-      state.apps = on ? [...new Set([...state.apps, id])] : state.apps.filter((x) => x !== id);
-    });
+    setSeg($("setup-ram"), "ram", state.ramLimitMb);
+    renderAppList($("setup-apps"), state.availableApps);
   } else if (state.desktopState === "stopped") {
     $("stopped-ram").textContent = `${Math.round(state.ramLimitMb / 1024)} GB`;
     $("stopped-apps").textContent = String(state.apps.length);
   } else if (state.desktopState === "running") {
-    $("desktop-frame").src = state.selkiesUrl;
+    const frame = $("desktop-frame");
+    if (frame.getAttribute("src") !== state.selkiesUrl) frame.setAttribute("src", state.selkiesUrl);
   }
 }
 
-function openSettings() {
-  $("settings-password").value = "";
-  setSeg($("settings-ram"), state.ramLimitMb);
-  renderApps($("settings-apps"), state.apps, (id, on) => {
-    state.apps = on ? [...new Set([...state.apps, id])] : state.apps.filter((x) => x !== id);
-  });
+function openDrawer() {
+  renderCategories();
+  renderStoreApps();
+  setSeg($("settings-ram"), "ram", state.ramLimitMb);
+  setSeg($("theme-seg"), "theme", state.theme);
   $("settings-scrim").hidden = false;
 }
 
-function closeSettings() {
-  $("settings-scrim").hidden = true;
-}
+function closeDrawer() { $("settings-scrim").hidden = true; }
+
+$("drawer-tabs").querySelectorAll("button").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const tab = btn.dataset.tab;
+    setSeg($("drawer-tabs"), "tab", tab);
+    $("tab-store").hidden = tab !== "store";
+    $("tab-settings").hidden = tab !== "settings";
+  });
+});
+
+$("theme-seg").querySelectorAll("button").forEach((btn) => {
+  btn.addEventListener("click", () => applyTheme(btn.dataset.theme));
+});
 
 ["setup-ram", "settings-ram"].forEach((id) => {
   $(id).querySelectorAll("button").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.ramLimitMb = Number(btn.dataset.ram);
-      setSeg($(id), state.ramLimitMb);
+      setSeg($(id), "ram", state.ramLimitMb);
     });
   });
+});
+
+$("store-search").addEventListener("input", (e) => {
+  state.search = e.target.value;
+  renderStoreApps();
 });
 
 $("setup-form").addEventListener("submit", async (e) => {
@@ -470,7 +503,7 @@ $("setup-form").addEventListener("submit", async (e) => {
   const res = await fetch("/api/setup", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ password: pw, apps: state.apps, ramLimitMb: state.ramLimitMb }),
+    body: JSON.stringify({ password: pw, apps: state.apps, ramLimitMb: state.ramLimitMb, theme: state.theme }),
   });
   if (!res.ok) {
     const data = await res.json();
@@ -483,23 +516,27 @@ $("setup-form").addEventListener("submit", async (e) => {
   showToast("Desktop started");
 });
 
-$("settings-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
+$("btn-change-password").addEventListener("click", async () => {
+  const pw = $("new-password").value.trim();
+  if (pw.length < 4) { showToast("Password must be at least 4 characters"); return; }
+  const res = await fetch("/api/password", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password: pw }),
+  });
+  if (!res.ok) { showToast("Could not update password"); return; }
+  $("new-password").value = "";
+  showToast("Password updated");
+});
+
+$("btn-save-settings").addEventListener("click", async () => {
   const res = await fetch("/api/settings", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      password: $("settings-password").value.trim(),
-      apps: state.apps,
-      ramLimitMb: state.ramLimitMb,
-    }),
+    body: JSON.stringify({ apps: state.apps, ramLimitMb: state.ramLimitMb, theme: state.theme }),
   });
-  if (!res.ok) {
-    const data = await res.json();
-    showToast(data.error || "Could not save settings");
-    return;
-  }
-  closeSettings();
+  if (!res.ok) { showToast("Could not save settings"); return; }
+  closeDrawer();
   syncView();
   showToast("Settings saved");
 });
@@ -507,8 +544,8 @@ $("settings-form").addEventListener("submit", async (e) => {
 $("btn-shutdown").addEventListener("click", async () => {
   await fetch("/api/shutdown", { method: "POST" });
   state.desktopState = "stopped";
-  $("desktop-frame").src = "about:blank";
-  closeSettings();
+  $("desktop-frame").setAttribute("src", "about:blank");
+  closeDrawer();
   syncView();
   showToast("Desktop shut down");
 });
@@ -520,19 +557,12 @@ $("btn-boot").addEventListener("click", async () => {
   showToast("Desktop booted");
 });
 
-$("edge-pill").addEventListener("click", openSettings);
-$("btn-stopped-settings").addEventListener("click", openSettings);
-$("btn-close-settings").addEventListener("click", closeSettings);
-$("settings-scrim").addEventListener("click", (e) => {
-  if (e.target === $("settings-scrim")) closeSettings();
-});
+$("edge-pill").addEventListener("click", openDrawer);
+$("btn-stopped-settings").addEventListener("click", openDrawer);
+$("btn-close-settings").addEventListener("click", closeDrawer);
+$("settings-scrim").addEventListener("click", (e) => { if (e.target === $("settings-scrim")) closeDrawer(); });
 
-fetch("/api/status")
-  .then((r) => r.json())
-  .then((data) => {
-    Object.assign(state, data);
-    syncView();
-  });
+fetch("/api/status").then((r) => r.json()).then((data) => { Object.assign(state, data); syncView(); });
 </script>
 </body>
 </html>
