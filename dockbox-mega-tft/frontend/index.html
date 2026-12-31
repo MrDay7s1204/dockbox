@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neofetch Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --surface: #0b0b0b;
+      --container: #141414;
+      --container-high: #1f1f1f;
+      --container-highest: #2b2b2b;
+      --on-surface: #f0f0f0;
+      --on-surface-muted: #8c8c8c;
+      --outline: #2e2e2e;
+      --pill-bg: #f0f0f0;
+      --pill-fg: #0b0b0b;
+      --radius-xl: 28px;
+      --radius-pill: 9999px;
+      --spring: cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--surface);
+      color: var(--on-surface);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--container);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-pill);
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--container-high);
+      color: var(--on-surface-muted);
+    }
+
+    .status.online {
+      color: var(--on-surface);
+      background: var(--container-highest);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #666;
+    }
+
+    .status.online .dot {
+      background: #f0f0f0;
+    }
+
+    .controls-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select {
+      appearance: none;
+      background: var(--container-high);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-pill);
+      padding: 7px 14px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .btn {
+      border: 1px solid var(--outline);
+      background: var(--container-high);
+      color: var(--on-surface);
+      border-radius: var(--radius-pill);
+      padding: 7px 15px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.25s var(--spring), background 0.15s;
+    }
+
+    .btn:hover { background: var(--container-highest); }
+    .btn:active { transform: scale(0.95); }
+
+    .btn-primary {
+      background: var(--pill-bg);
+      color: var(--pill-fg);
+      border-color: var(--pill-bg);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover { background: #dcdcdc; }
+
+    /* Neofetch Preview Card */
+    .card {
+      background: var(--container);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-xl);
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--outline);
+      padding-bottom: 12px;
+    }
+
+    .title-val {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    .meta {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      color: var(--on-surface-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .k {
+      color: var(--on-surface-muted);
+      font-size: 11.5px;
+      letter-spacing: 0.05em;
+    }
+
+    .v {
+      color: var(--on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--outline);
+      margin: 4px 0;
+    }
+
+    .footer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--container);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-xl);
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--on-surface-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      accent-color: var(--on-surface);
+      width: 100px;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .err {
+      font-size: 11.5px;
+      color: var(--on-surface-muted);
+      text-align: center;
+      min-height: 16px;
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="bar">
+      <div id="statusPill" class="status">
+        <span class="dot"></span>
+        <span id="statusText">Disconnected</span>
+      </div>
+      <div class="controls-inline">
+        <select id="portSelect" aria-label="Serial port"></select>
+        <button id="reconnectBtn" class="btn">Reconnect</button>
+      </div>
+    </div>
+
+    <section class="card" aria-label="Neofetch preview">
+      <div class="card-head">
+        <div id="f-TITLE" class="title-val">umbrelOS</div>
+        <div id="diffMeta" class="meta">0 fields changed</div>
+      </div>
+
+      <div class="rows">
+        <div class="row"><span class="k">OS</span><span id="f-OS" class="v">--</span></div>
+        <div class="row"><span class="k">HOST</span><span id="f-HOST" class="v">--</span></div>
+        <div class="row"><span class="k">KERN</span><span id="f-KERN" class="v">--</span></div>
+        <div class="row"><span class="k">IP</span><span id="f-IP" class="v">--</span></div>
+        <div class="divider"></div>
+        <div class="row"><span class="k">UP</span><span id="f-UP" class="v">--</span></div>
+        <div class="row"><span class="k">CPU</span><span id="f-CPU" class="v">--</span></div>
+        <div class="row"><span class="k">RAM</span><span id="f-RAM" class="v">--</span></div>
+        <div class="row"><span class="k">DISK</span><span id="f-DISK" class="v">--</span></div>
+        <div class="row"><span class="k">TEMP</span><span id="f-TEMP" class="v">--</span></div>
+      </div>
+    </section>
+
+    <div class="footer-controls">
+      <div class="slider-group">
+        <span>Refresh</span>
+        <input id="intervalSlider" type="range" min="0.5" max="5" step="0.5" value="1" />
+        <strong id="intervalVal" style="color: var(--on-surface);">1.0s</strong>
+      </div>
+      <div class="actions">
+        <button id="toggleBtn" class="btn">Pause</button>
+        <button id="resetBtn" class="btn btn-primary">Force Redraw</button>
+      </div>
+    </div>
+
+    <div id="errLine" class="err"></div>
+  </main>
+
+  <script>
+    const statusPill = document.getElementById("statusPill");
+    const statusText = document.getElementById("statusText");
+    const portSelect = document.getElementById("portSelect");
+    const errLine = document.getElementById("errLine");
+    const toggleBtn = document.getElementById("toggleBtn");
+    const intervalSlider = document.getElementById("intervalSlider");
+    const intervalVal = document.getElementById("intervalVal");
+    const diffMeta = document.getElementById("diffMeta");
+
+    const cache = {};
+    let streaming = true;
+
+    function setField(key, val) {
+      if (cache[key] === val) return;
+      const el = document.getElementById("f-" + key);
+      if (el) {
+        el.textContent = val;
+        cache[key] = val;
+      }
+    }
+
+    async function loadPorts() {
+      try {
+        const res = await fetch("/api/ports");
+        const data = await res.json();
+        portSelect.innerHTML = "";
+        for (const p of data.ports) {
+          const opt = document.createElement("option");
+          opt.value = p;
+          opt.textContent = p;
+          if (p === data.active) opt.selected = true;
+          portSelect.appendChild(opt);
+        }
+      } catch (_) {}
+    }
+
+    function applyState(s) {
+      if (s.connected) {
+        statusPill.classList.add("online");
+        statusText.textContent = s.port;
+        errLine.textContent = "";
+      } else {
+        statusPill.classList.remove("online");
+        statusText.textContent = "Disconnected";
+        errLine.textContent = s.last_error ? `Serial idle: ${s.last_error}` : "";
+      }
+
+      streaming = Boolean(s.streaming);
+      toggleBtn.textContent = streaming ? "Pause" : "Resume";
+      intervalSlider.value = s.interval;
+      intervalVal.textContent = `${Number(s.interval).toFixed(1)}s`;
+      diffMeta.textContent = `${s.last_diff_count} field${s.last_diff_count === 1 ? "" : "s"} sent`;
+
+      if (s.static) {
+        for (const [k, v] of Object.entries(s.static)) setField(k, v);
+      }
+      if (s.dynamic) {
+        for (const [k, v] of Object.entries(s.dynamic)) setField(k, v);
+      }
+    }
+
+    async function poll() {
+      try {
+        const res = await fetch("/api/neofetch");
+        applyState(await res.json());
+      } catch (_) {}
+    }
+
+    document.getElementById("reconnectBtn").addEventListener("click", async () => {
+      const res = await fetch("/api/connect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ port: portSelect.value, baud: 115200 }),
+      });
+      applyState(await res.json());
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", async () => {
+      const res = await fetch("/api/reset", { method: "POST" });
+      applyState(await res.json());
+    });
+
+    toggleBtn.addEventListener("click", async () => {
+      const res = await fetch("/api/streaming", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enabled: !streaming, interval: Number(intervalSlider.value) }),
+      });
+      applyState(await res.json());
+    });
+
+    intervalSlider.addEventListener("input", () => {
+      intervalVal.textContent = `${Number(intervalSlider.value).toFixed(1)}s`;
+    });
+
+    intervalSlider.addEventListener("change", async () => {
+      const res = await fetch("/api/streaming", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enabled: streaming, interval: Number(intervalSlider.value) }),
+      });
+      applyState(await res.json());
+    });
+
+    loadPorts();
+    poll();
+    setInterval(poll, 1000);
+  </script>
+</body>
+</html>
