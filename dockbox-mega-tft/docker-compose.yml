@@ -7,9 +7,10 @@ services:
       APP_PORT: 3000
 
   web:
-    build: .
+    image: ghcr.io/mrday7s1204/dockbox-mega-tft:latest
     restart: on-failure
     privileged: true
+    mem_limit: "64m"
     volumes:
       - /dev:/dev
       - /proc:/host/proc:ro
