@@ -49,6 +49,7 @@ class SerialManager:
         self._sent_cache: Dict[str, str] = {}
         self.last_diff_count = 0
         self.last_tick_ts = int(time.time())
+        self._static_sync_at = 0.0
 
         self._stop_event = threading.Event()
         self._thread = threading.Thread(target=self._worker, daemon=True)
@@ -97,20 +98,21 @@ class SerialManager:
         if self.connected:
             if self._write_raw("RESET"):
                 sent += 1
-                # Wait for MCUFRIEND_kbv fillScreen() to finish so the 64-byte RX buffer doesn't overflow.
-                time.sleep(0.6)
+                # Wait for MCUFRIEND_kbv fillScreen() + logo draw to finish before sending fields.
+                time.sleep(1.2)
             for k, v in self.static_fields.items():
                 if self._write_raw(f"{k}:{v}"):
                     self._sent_cache[k] = v
                     sent += 1
-                    time.sleep(0.06)
+                    time.sleep(0.08)
             for k, v in self.dynamic_fields.items():
                 if self._write_raw(f"{k}:{v}"):
                     self._sent_cache[k] = v
                     sent += 1
-                    time.sleep(0.06)
+                    time.sleep(0.08)
         self.last_diff_count = sent
         self.last_tick_ts = int(time.time())
+        self._static_sync_at = time.monotonic() + 5.0
         return self.snapshot()
 
     def _try_open(self) -> bool:
@@ -146,12 +148,21 @@ class SerialManager:
         self.dynamic_fields = fresh
         diff = 0
         if self.connected:
+            # Periodically re-send static fields so the TFT self-heals if any line was dropped on reset.
+            now = time.monotonic()
+            if now >= self._static_sync_at:
+                for k, v in self.static_fields.items():
+                    if self._write_raw(f"{k}:{v}"):
+                        self._sent_cache[k] = v
+                        time.sleep(0.05)
+                self._static_sync_at = now + 5.0
+
             for k, v in fresh.items():
                 if self._sent_cache.get(k) != v:
                     if self._write_raw(f"{k}:{v}"):
                         self._sent_cache[k] = v
                         diff += 1
-                        time.sleep(0.04)
+                        time.sleep(0.05)
         self.last_diff_count = diff
         self.last_tick_ts = int(time.time())
 
