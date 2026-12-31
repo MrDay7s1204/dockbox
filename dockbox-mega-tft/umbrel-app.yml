@@ -1,0 +1,21 @@
+manifestVersion: 1.1
+id: dockbox-mega-tft
+category: developer
+name: Mega TFT Controller
+version: "1.0.0"
+tagline: Control your Arduino Mega 2.4" TFT shield from umbrelOS
+description: >-
+  Connects to an Arduino Mega 2560 with a 2.4" TFT LCD shield over USB serial
+  to display live umbrelOS uptime, CPU, RAM, top processes, and custom terminal
+  messages using a clean Material 3 Expressive web interface.
+developer: MrDay7s1204
+website: https://github.com/MrDay7s1204/dockbox
+dependencies: []
+repo: https://github.com/MrDay7s1204/dockbox
+support: https://github.com/MrDay7s1204/dockbox/issues
+port: 3000
+gallery:
+  - 1.jpg
+path: ""
+defaultUsername: ""
+defaultPassword: ""
