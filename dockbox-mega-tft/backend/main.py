@@ -97,14 +97,18 @@ class SerialManager:
         if self.connected:
             if self._write_raw("RESET"):
                 sent += 1
+                # Wait for MCUFRIEND_kbv fillScreen() to finish so the 64-byte RX buffer doesn't overflow.
+                time.sleep(0.6)
             for k, v in self.static_fields.items():
                 if self._write_raw(f"{k}:{v}"):
                     self._sent_cache[k] = v
                     sent += 1
+                    time.sleep(0.06)
             for k, v in self.dynamic_fields.items():
                 if self._write_raw(f"{k}:{v}"):
                     self._sent_cache[k] = v
                     sent += 1
+                    time.sleep(0.06)
         self.last_diff_count = sent
         self.last_tick_ts = int(time.time())
         return self.snapshot()
@@ -147,6 +151,7 @@ class SerialManager:
                     if self._write_raw(f"{k}:{v}"):
                         self._sent_cache[k] = v
                         diff += 1
+                        time.sleep(0.04)
         self.last_diff_count = diff
         self.last_tick_ts = int(time.time())
 
