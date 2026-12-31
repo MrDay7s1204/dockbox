@@ -1,0 +1,22 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: dockbox-mega-tft_web_1
+      APP_PORT: 3000
+
+  web:
+    build: .
+    restart: on-failure
+    privileged: true
+    volumes:
+      - /dev:/dev
+      - /proc:/host/proc:ro
+      - /sys/class/thermal:/sys/class/thermal:ro
+    environment:
+      - SERIAL_PORT=/dev/ttyACM0
+      - SERIAL_BAUD=115200
+      - HOST_PROC=/host/proc
+      - HOST_THERMAL=/sys/class/thermal/thermal_zone0/temp
+      - PORT=3000
